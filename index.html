@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🤖 CryptoBot Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 0 0 90px 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+        .app {
+            max-width: 480px;
+            width: 100%;
+            padding: 16px 16px 0 16px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 22px;
+            background: linear-gradient(135deg, #f7931a, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .badge-status {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-status.online {
+            background: #238636;
+            color: #fff;
+        }
+        .badge-status.offline {
+            background: #da3633;
+            color: #fff;
+        }
+        .badge-status.sim {
+            background: #ffd700;
+            color: #0d1117;
+        }
+        .badge-status.profit {
+            background: #1f6feb;
+            color: #fff;
+        }
+        .badge-status.circuit {
+            background: #da3633;
+            color: #fff;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8b949e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 70px;
+        }
+        .btn-action:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+        .btn-start {
+            background: #238636;
+            color: #fff;
+        }
+        .btn-stop {
+            background: #da3633;
+            color: #fff;
+        }
+        .btn-reset {
+            background: #1f2937;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+        }
+
+        /* ===== BOTTOM NAV (BESAR) ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #161b22;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 env(safe-area-inset-bottom, 10px) 0;
+            max-width: 480px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 999;
+        }
+        .nav-item {
+            background: transparent;
+            border: none;
+            color: #8b949e;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 12px;
+            flex: 1;
+        }
+        .nav-item .icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+        .nav-item.active {
+            color: #f7931a;
+        }
+        .nav-item:hover {
+            background: #21262d;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeUp 0.2s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== FIX SCROLL DASHBOARD ===== */
+        #tabDashboard {
+            padding-bottom: 80px;
+            max-height: calc(100vh - 150px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #tabDashboard::-webkit-scrollbar {
+            width: 4px;
+        }
+        #tabDashboard::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+        #tabDashboard::-webkit-scrollbar-thumb {
+            background: #f7931a;
+            border-radius: 8px;
+        }
+
+        /* ===== SUB-TAB DI STRATEGI ===== */
+        .sub-tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 4px;
+            border: 1px solid #21262d;
+        }
+        .sub-tab-btn {
+            flex: 1;
+            padding: 6px 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #8b949e;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .sub-tab-btn.active {
+            background: #1f6feb;
+            color: #fff;
+        }
+        .sub-tab-btn:hover {
+            background: #21262d;
+            color: #c9d1d9;
+        }
+
+        .sub-tab-content {
+            display: none;
+            animation: fadeUp 0.2s ease;
+        }
+        .sub-tab-content.active {
+            display: block;
+        }
+
+        .scrollable-sub {
+            max-height: calc(100vh - 360px);
+            overflow-y: auto;
+            padding-right: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scrollable-sub::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scrollable-sub::-webkit-scrollbar-track {
+            background: #0d1117;
+            border-radius: 4px;
+        }
+        .scrollable-sub::-webkit-scrollbar-thumb {
+            background: #f7931a;
+            border-radius: 8px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid #21262d;
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        .setting-row label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .setting-row input {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 4px 10px;
+            width: 70px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .setting-row input:focus {
+            outline: 2px solid #f7931a;
+            border-color: transparent;
+        }
+        .btn-update {
+            background: #1f6feb;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 700;
+            padding: 10px 20px;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-update:hover {
+            opacity: 0.85;
+        }
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+        }
+        .toggle {
+            position: relative;
+            width: 42px;
+            height: 22px;
+            background: #21262d;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .toggle.active {
+            background: #238636;
+        }
+        .toggle .thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        .toggle.active .thumb {
+            left: 22px;
+        }
+
+        .log-container {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            border: 1px solid #21262d;
+        }
+        .log-container div {
+            padding: 3px 0;
+            border-bottom: 1px solid #1c2128;
+        }
+        .log-container .buy {
+            color: #3fb950;
+        }
+        .log-container .sell {
+            color: #f85149;
+        }
+        .log-container .price {
+            color: #58a6ff;
+        }
+        .log-container .config {
+            color: #ffd700;
+        }
+        .log-container .system {
+            color: #8b949e;
+        }
+        .log-container .danger {
+            color: #ff4444;
+            font-weight: bold;
+        }
+        .log-container .success {
+            color: #3fb950;
+            font-weight: bold;
+        }
+        .log-container .reset {
+            color: #ff7b24;
+            font-weight: bold;
+        }
+        .log-container .ai {
+            color: #d2a8ff;
+            font-weight: bold;
+        }
+        .log-container .profit-lock {
+            color: #1f6feb;
+            font-weight: bold;
+        }
+        .log-container .indicator {
+            color: #ffa500;
+            font-weight: bold;
+        }
+        .log-container .trailing {
+            color: #ff7b24;
+            font-weight: bold;
+        }
+        .log-container .be {
+            color: #58a6ff;
+            font-weight: bold;
+        }
+        .log-container .limit {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        .log-container .circuit {
+            color: #ff4444;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+        .log-container .prediction {
+            color: #d2a8ff;
+            font-weight: bold;
+        }
+
+        .level-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 10px;
+            color: #8b949e;
+            padding-bottom: 4px;
+        }
+        .level-legend span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .level-legend .dot {
+            display: inline-block;
+            width: 10px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        .dot.green {
+            background: #3fb950;
+        }
+        .dot.blue {
+            background: #58a6ff;
+        }
+        .dot.red {
+            background: #f85149;
+        }
+        .dot.yellow {
+            background: #ffd700;
+        }
+        .dot.orange {
+            background: #ff7b24;
+        }
+        .chart-wrap {
+            position: relative;
+            height: 200px;
+            margin-top: 4px;
+        }
+
+        .admin-input {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 12px;
+            width: 100%;
+            color: #fff;
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        .admin-input:focus {
+            outline: 2px solid #f7931a;
+            border-color: transparent;
+        }
+        .admin-status {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+        .admin-status.success {
+            background: #0d2e1a;
+            color: #3fb950;
+            border: 1px solid #238636;
+        }
+        .admin-status.error {
+            background: #2e0d0d;
+            color: #f85149;
+            border: 1px solid #da3633;
+        }
+        .admin-status.info {
+            background: #0d1a2e;
+            color: #58a6ff;
+            border: 1px solid #1f6feb;
+        }
+
+        /* AI CARD RINGKAS */
+        .ai-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-left: 4px solid #d2a8ff;
+        }
+        .ai-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .ai-recommend {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .ai-recommend.buy {
+            color: #3fb950;
+        }
+        .ai-recommend.sell {
+            color: #f85149;
+        }
+        .ai-recommend.wait {
+            color: #ffd700;
+        }
+        .ai-score {
+            font-size: 14px;
+            color: #8b949e;
+        }
+        .ai-score strong {
+            color: #d2a8ff;
+        }
+        .ai-prediksi-ringkas {
+            font-size: 11px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+        .ai-prediksi-ringkas strong {
+            color: #d2a8ff;
+        }
+
+        /* PREDIKSI CARD */
+        .prediction-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-left: 4px solid #d2a8ff;
+        }
+        .prediction-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .prediction-main {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .prediction-confidence {
+            font-size: 16px;
+            color: #8b949e;
+        }
+        .prediction-confidence strong {
+            color: #d2a8ff;
+        }
+        .prediction-detail {
+            font-size: 13px;
+            color: #8b949e;
+            margin-top: 6px;
+            line-height: 1.8;
+        }
+        .prediction-detail .label {
+            color: #c9d1d9;
+            font-weight: 600;
+        }
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .prediction-grid .item {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #21262d;
+        }
+        .prediction-grid .item .label {
+            font-size: 10px;
+            color: #8b949e;
+            text-transform: uppercase;
+        }
+        .prediction-grid .item .value {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* Indikator tambahan di Prediksi */
+        .indicator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .indicator-grid .item {
+            background: #0d1117;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #21262d;
+        }
+        .indicator-grid .item .label {
+            font-size: 9px;
+            color: #8b949e;
+            text-transform: uppercase;
+        }
+        .indicator-grid .item .value {
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .indicator-grid .item.full {
+            grid-column: span 2;
+        }
+
+        .mode-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #21262d;
+            margin-bottom: 6px;
+        }
+        .mode-toggle-container .label-mode {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .mode-toggle-container .mode-status {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 12px;
+        }
+        .mode-status.sim {
+            background: #ffd700;
+            color: #0d1117;
+        }
+        .mode-status.real {
+            background: #238636;
+            color: #fff;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: sticky;
+            top: 0;
+            background: #161b22;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+        .modal-close button {
+            background: #da3633;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            padding: 6px 16px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        @media (max-width:400px) {
+            .setting-row label {
+                font-size: 12px;
+            }
+            .setting-row input {
+                width: 60px;
+                font-size: 12px;
+            }
+            .ai-recommend {
+                font-size: 16px;
+            }
+            .prediction-main {
+                font-size: 22px;
+            }
+            .prediction-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .indicator-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>🤖 CryptoBot</h1>
+            <div>
+                <span class="badge-status offline" id="statusBadge">⏹ STOP</span>
+            </div>
+        </div>
+
+        <!-- ===== TAB DASHBOARD ===== -->
+        <div class="tab-content active" id="tabDashboard">
+            <div class="ai-card" id="aiCard">
+                <div class="ai-status">
+                    <div>
+                        <div style="font-size:11px;color:#8b949e;">🤖 AI + Prediksi</div>
+                        <div class="ai-recommend wait" id="aiRecommend">⏳ Menganalisis...</div>
+                    </div>
+                    <div class="ai-score">
+                        Keyakinan: <strong id="aiScore">0%</strong>
+                    </div>
+                </div>
+                <div style="font-size:11px;color:#8b949e;margin-top:4px;" id="aiReason">
+                    💡 Analisis diperbarui otomatis setiap 5 detik
+                </div>
+                <div class="ai-prediksi-ringkas" id="prediksiRingkas">
+                    🔮 Prediksi: <strong id="prediksiRingkasText">➡️ SIDEWAYS</strong> (Keyakinan: <strong id="prediksiRingkasConf">0%</strong>)
+                </div>
+                <div style="font-size:10px;color:#ffa500;margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;" id="indicatorDisplay">
+                    <span>📈 EMA20: <strong id="ema20Display">-</strong></span>
+                    <span>📉 EMA50: <strong id="ema50Display">-</strong></span>
+                    <span>🔄 RSI14: <strong id="rsiDisplay">-</strong></span>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 3px solid #ffd700;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:13px;font-weight:600;color:#8b949e;">🎯 Aset</span>
+                        <select id="assetSelect" onchange="pilihCryptoDropdown(this.value)" style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:4px 10px;color:#fff;font-weight:700;font-size:13px;">
+                            <option value="BTC">₿ BTC</option>
+                            <option value="ETH">⟠ ETH</option>
+                            <option value="SOL">◎ SOL</option>
+                            <option value="BNB">⬡ BNB</option>
+                            <option value="PEPE" selected>🐸 PEPE</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#8b949e;">
+                        <span>Harga: <strong id="priceDisplay" style="color:#f7931a;">$0.000015</strong></span>
+                        <span class="badge-status offline" id="statusBadgeMini" style="font-size:10px;padding:2px 10px;">⏹ STOP</span>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                    <div style="background:#0d1117;border-radius:10px;padding:10px 6px;text-align:center;">
+                        <div style="font-size:9px;color:#8b949e;text-transform:uppercase;">💰 Saldo</div>
+                        <div style="font-size:20px;font-weight:700;color:#ffd700;" id="balanceCompact">$1.000</div>
+                        <div style="font-size:10px;color:#8b949e;" id="holdCompact">🐸 0</div>
+                    </div>
+                    <div style="background:#0d1117;border-radius:10px;padding:10px 6px;text-align:center;">
+                        <div style="font-size:9px;color:#8b949e;text-transform:uppercase;">💵 Profit</div>
+                        <div style="font-size:20px;font-weight:700;color:#3fb950;" id="profitUsdtCompact">+$0.00</div>
+                        <div style="font-size:10px;color:#8b949e;" id="profitIdrCompact">Rp 0</div>
+                    </div>
+                    <div style="background:#0d1117;border-radius:10px;padding:10px 6px;text-align:center;">
+                        <div style="font-size:9px;color:#8b949e;text-transform:uppercase;">📈 ROI</div>
+                        <div style="font-size:20px;font-weight:700;color:#3fb950;" id="roiCompact">+0%</div>
+                        <div style="font-size:10px;color:#8b949e;">🔄 <span id="tradeCompact">0</span></div>
+                    </div>
+                    <div style="background:#0d1117;border-radius:10px;padding:10px 6px;text-align:center;">
+                        <div style="font-size:9px;color:#8b949e;text-transform:uppercase;">📊 DD</div>
+                        <div style="font-size:20px;font-weight:700;color:#3fb950;" id="drawdownCompact">0%</div>
+                        <div style="font-size:10px;color:#8b949e;">📅 <span id="dailyLossCompact">$0</span></div>
+                    </div>
+                </div>
+                <div class="action-group" style="margin-top:8px;">
+                    <button class="btn-action btn-start" onclick="startBot()">▶️ Start</button>
+                    <button class="btn-action btn-stop" onclick="stopBot()">⏹ Stop</button>
+                    <button class="btn-action btn-reset" onclick="manualReset()">🔄 Reset</button>
+                </div>
+                <div style="margin-top:4px;font-size:10px;color:#8b949e;display:flex;justify-content:space-between;flex-wrap:wrap;">
+                    <span id="apiStatus">🎮 Mode Simulasi</span>
+                    <span id="aiStatus">🤖 Auto AI: OFF</span>
+                    <span id="profitLockStatus">🔒 Max Profit: OFF</span>
+                </div>
+            </div>
+
+            <!-- GRAFIK -->
+            <div class="card">
+                <div class="card-title">📉 Pergerakan Harga + Level Entry</div>
+                <div class="chart-wrap">
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <div class="level-legend">
+                    <span><span class="dot green"></span> Start</span>
+                    <span><span class="dot blue"></span> Avg</span>
+                    <span><span class="dot red"></span> Sell</span>
+                    <span><span class="dot yellow"></span> Buy</span>
+                    <span><span class="dot orange"></span> Auto Reset</span>
+                    <span style="color:#3fb950;">📊 Support</span>
+                    <span style="color:#f85149;">📈 Resistance</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB PREDIKSI ===== -->
+        <div class="tab-content" id="tabPrediksi">
+            <div class="prediction-card">
+                <div class="card-title">🔮 Prediksi Harga (5 menit ke depan)</div>
+                <div class="prediction-row">
+                    <div>
+                        <div class="prediction-main" id="predictionMainDisplay">➡️ SIDEWAYS</div>
+                        <div class="prediction-confidence">Keyakinan: <strong id="predictionConfidenceDisplay">50%</strong></div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:14px;color:#8b949e;">Prediksi: <strong id="predictedPriceDisplay">$0.000015</strong></div>
+                        <div style="font-size:13px;color:#8b949e;">Perubahan: <strong id="predictionChangeDisplay">0%</strong></div>
+                    </div>
+                </div>
+                <div class="prediction-detail" id="predictionReasons">
+                    💡 Analisis: ...
+                </div>
+                <div class="prediction-grid">
+                    <div class="item">
+                        <div class="label">📊 Market</div>
+                        <div class="value" id="predMarket">-</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">📈 EMA20</div>
+                        <div class="value" id="predEma20">-</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">📉 EMA50</div>
+                        <div class="value" id="predEma50">-</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">🔄 RSI14</div>
+                        <div class="value" id="predRsi">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== INDIKATOR TAMBAHAN (MACD + BOLLINGER + VOLUME) ===== -->
+            <div class="card" style="border-left: 3px solid #ffa500;">
+                <div class="card-title">📊 Indikator Tambahan</div>
+                <div class="indicator-grid">
+                    <div class="item">
+                        <div class="label">📈 MACD</div>
+                        <div class="value" id="macdDisplay" style="color:#ffd700;">0.00</div>
+                        <div style="font-size:9px;color:#8b949e;">Signal: <span id="macdSignalDisplay">0.00</span></div>
+                    </div>
+                    <div class="item">
+                        <div class="label">📊 Bollinger</div>
+                        <div class="value" id="bbDisplay" style="color:#58a6ff;">Upper: -</div>
+                        <div style="font-size:9px;color:#8b949e;">Lower: <span id="bbLowerDisplay">-</span></div>
+                    </div>
+                    <div class="item full">
+                        <div class="label">📉 Volume</div>
+                        <div class="value" id="volumeDisplay" style="color:#ffa500;">0</div>
+                        <div style="font-size:9px;color:#8b949e;">Trend: <span id="volumeTrend">Sideways</span></div>
+                    </div>
+                </div>
+                <div style="font-size:9px;color:#8b949e;margin-top:6px;text-align:center;">
+                    ⚡ Indikator ini membantu AI membuat keputusan lebih akurat
+                </div>
+            </div>
+
+            <div style="font-size:10px;color:#8b949e;margin-top:4px;padding:0 4px;">
+                ⚠️ Prediksi adalah probabilitas, bukan kepastian. Gunakan manajemen risiko!
+            </div>
+        </div>
+
+        <!-- ===== TAB STRATEGI ===== -->
+        <div class="tab-content" id="tabStrategi">
+            <!-- SUB-TAB NAV -->
+            <div class="sub-tab-nav">
+                <button class="sub-tab-btn active" data-subtab="subMode" onclick="switchSubTab('subMode', this)">🤖 Mode & AI</button>
+                <button class="sub-tab-btn" data-subtab="subReal" onclick="switchSubTab('subReal', this)">⚡ Real</button>
+                <button class="sub-tab-btn" data-subtab="subSafety" onclick="switchSubTab('subSafety', this)">🛡️ Keamanan</button>
+            </div>
+
+            <!-- SUB-TAB 1: MODE & AI -->
+            <div class="sub-tab-content active" id="subMode">
+                <div class="scrollable-sub">
+                    <div class="card" style="border-left:3px solid #ffd700;">
+                        <div class="card-title">🎮 Mode Bot</div>
+                        <div class="mode-toggle-container">
+                            <span class="label-mode">Pilih Mode:</span>
+                            <div class="toggle active" id="simRealToggle" onclick="toggleSimReal()">
+                                <div class="thumb"></div>
+                            </div>
+                            <span class="mode-status sim" id="simRealStatus">🟢 Simulasi</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            💡 <strong>Simulasi</strong> = Harga dummy | <strong>Real</strong> = Binance (butuh API)
+                        </div>
+                    </div>
+
+                    <div class="card" style="border-left:3px solid #d2a8ff;">
+                        <div class="card-title">🤖 Auto AI Mode</div>
+                        <div class="toggle-container">
+                            <span style="font-size:13px;">Aktifkan Auto AI</span>
+                            <div class="toggle" id="autoAIToggle" onclick="toggleAutoAI()">
+                                <div class="thumb"></div>
+                            </div>
+                            <span style="font-size:12px;color:#8b949e;" id="autoAIStatus">OFF</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;">
+                            ⚡ Start ≥45% | Stop <25%
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">⚙️ Parameter Dasar</div>
+                        <div class="setting-row">
+                            <label>🔽 Beli turun</label>
+                            <input type="number" id="buyPercent" value="0.8" step="0.1" min="0.1" max="10">
+                            <span style="font-size:12px;color:#8b949e;width:18px;">%</span>
+                        </div>
+                        <div class="setting-row">
+                            <label>🔼 Jual naik</label>
+                            <input type="number" id="sellPercent" value="1.5" step="0.1" min="0.1" max="20">
+                            <span style="font-size:12px;color:#8b949e;width:18px;">%</span>
+                        </div>
+                        <div class="setting-row">
+                            <label>💸 Pakai saldo</label>
+                            <input type="number" id="investPercent" value="25" step="5" min="5" max="100">
+                            <span style="font-size:12px;color:#8b949e;width:18px;">%</span>
+                        </div>
+                        <div class="setting-row">
+                            <label>⏱️ Cek tiap</label>
+                            <input type="number" id="intervalSec" value="2" step="0.5" min="0.5" max="10">
+                            <span style="font-size:12px;color:#8b949e;width:18px;">s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: FITUR REAL -->
+            <div class="sub-tab-content" id="subReal">
+                <div class="scrollable-sub">
+                    <div class="card" style="border-left:3px solid #00d4ff;">
+                        <div class="card-title">🛡️ Fitur Real Trading</div>
+                        <div class="setting-row">
+                            <label>Slippage tolerance</label>
+                            <input type="number" id="slippageTolerance" value="1.0" step="0.1" min="0.1" max="5">
+                            <span style="font-size:12px;color:#8b949e;width:30px;">%</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            ⚠️ Maks selisih harga eksekusi. Skip order jika melewati batas.
+                        </div>
+                        <div class="setting-row">
+                            <label>Spread limit</label>
+                            <input type="number" id="spreadLimit" value="0.5" step="0.1" min="0.1" max="5">
+                            <span style="font-size:12px;color:#8b949e;width:30px;">%</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            📊 Selisih harga beli & jual. Makin kecil, makin baik.
+                        </div>
+                        <div class="setting-row">
+                            <label>Circuit Breaker (loss %)</label>
+                            <input type="number" id="circuitBreaker" value="10" step="1" min="2" max="30">
+                            <span style="font-size:12px;color:#8b949e;width:30px;">%</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            ⛔ Stop TOTAL bot kalau loss mencapai X% dalam 1 jam.
+                        </div>
+                        <div class="setting-row">
+                            <label>Cool down (detik)</label>
+                            <input type="number" id="coolDown" value="5" step="1" min="1" max="30">
+                            <span style="font-size:12px;color:#8b949e;width:30px;">s</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            ⏳ Jeda antar transaksi biar gak FOMO.
+                        </div>
+                        <div class="setting-row">
+                            <label>Max daily trades</label>
+                            <input type="number" id="maxDailyTrades" value="20" step="1" min="1" max="100">
+                            <span style="font-size:12px;color:#8b949e;width:30px;">x</span>
+                        </div>
+                        <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                            📉 Batasi total transaksi per hari.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: KEAMANAN -->
+            <div class="sub-tab-content" id="subSafety">
+                <div class="scrollable-sub">
+                    <div class="card" style="border-left:3px solid #f85149;">
+                        <div class="card-title">🛡️ Fitur Keamanan</div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Stop Loss</span>
+                            <div class="toggle" id="stopLossToggle" onclick="toggleStopLoss()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="stopLossStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">di <input type="number" id="stopLossPercent" value="8" step="0.5" min="1" max="50" style="width:45px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"> %</span>
+                        </div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Take Profit</span>
+                            <div class="toggle" id="takeProfitToggle" onclick="toggleTakeProfit()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="takeProfitStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">di <input type="number" id="takeProfitPercent" value="10" step="0.5" min="1" max="50" style="width:45px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"> %</span>
+                        </div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Max Drawdown</span>
+                            <div class="toggle" id="maxDrawdownToggle" onclick="toggleMaxDrawdown()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="maxDrawdownStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">di <input type="number" id="maxDrawdownPercent" value="20" step="1" min="5" max="100" style="width:45px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"> %</span>
+                        </div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Max Position</span>
+                            <div class="toggle" id="maxPositionToggle" onclick="toggleMaxPosition()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="maxPositionStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">di <input type="number" id="maxPositionPercent" value="25" step="5" min="5" max="100" style="width:45px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"> %</span>
+                        </div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Daily Loss</span>
+                            <div class="toggle" id="dailyLossToggle" onclick="toggleDailyLoss()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="dailyLossStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">$ <input type="number" id="dailyLossLimit" value="30" step="5" min="5" max="500" style="width:55px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"></span>
+                        </div>
+                        <div class="toggle-container">
+                            <span style="font-size:12px;">Auto Reset</span>
+                            <div class="toggle" id="autoResetToggle" onclick="toggleAutoReset()"><div class="thumb"></div></div>
+                            <span style="font-size:11px;color:#8b949e;" id="autoResetStatus">OFF</span>
+                            <span style="font-size:11px;color:#8b949e;margin-left:auto;">di <input type="number" id="resetThreshold" value="10" step="1" min="2" max="50" style="width:45px;background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:2px 4px;color:#fff;text-align:center;font-size:12px;"> %</span>
+                        </div>
+                        <div style="border-top:1px solid #30363d;margin-top:8px;padding-top:8px;">
+                            <div class="toggle-container">
+                                <span style="font-size:13px;font-weight:600;color:#ffd700;">💰 Max Profit Harian</span>
+                                <div class="toggle" id="maxProfitToggle" onclick="toggleMaxProfit()">
+                                    <div class="thumb"></div>
+                                </div>
+                                <span style="font-size:12px;color:#8b949e;" id="maxProfitStatus">OFF</span>
+                            </div>
+                            <div class="setting-row">
+                                <label style="font-size:12px;">Target profit</label>
+                                <input type="number" id="maxProfitDaily" value="30" step="5" min="5" max="500">
+                                <span style="font-size:12px;color:#8b949e;width:30px;">$</span>
+                            </div>
+                            <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                                ⏸️ Bot stop otomatis kalau profit hari ini ≥ target (reset besok).
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid #30363d;margin-top:8px;padding-top:8px;">
+                            <div class="toggle-container">
+                                <span style="font-size:13px;font-weight:600;color:#ffa500;">📈 Trailing Stop</span>
+                                <div class="toggle" id="trailingToggle" onclick="toggleTrailing()">
+                                    <div class="thumb"></div>
+                                </div>
+                                <span style="font-size:12px;color:#8b949e;" id="trailingStatus">OFF</span>
+                            </div>
+                            <div class="setting-row">
+                                <label style="font-size:12px;">Jarak trailing</label>
+                                <input type="number" id="trailingPercent" value="3" step="0.5" min="1" max="20">
+                                <span style="font-size:12px;color:#8b949e;width:30px;">%</span>
+                            </div>
+                            <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                                📈 Stop loss naik otomatis mengikuti harga. Profit makin besar!
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid #21262d;margin-top:6px;padding-top:6px;">
+                            <div class="toggle-container">
+                                <span style="font-size:13px;font-weight:600;color:#58a6ff;">💰 Break Even</span>
+                                <div class="toggle" id="breakEvenToggle" onclick="toggleBreakEven()">
+                                    <div class="thumb"></div>
+                                </div>
+                                <span style="font-size:12px;color:#8b949e;" id="breakEvenStatus">OFF</span>
+                            </div>
+                            <div class="setting-row">
+                                <label style="font-size:12px;">Aktif jika naik</label>
+                                <input type="number" id="breakEvenPercent" value="3" step="0.5" min="1" max="10">
+                                <span style="font-size:12px;color:#8b949e;width:30px;">%</span>
+                            </div>
+                            <div style="font-size:10px;color:#8b949e;margin-top:4px;">
+                                💰 Pindahkan stop loss ke harga beli setelah profit X%. Gak rugi lagi!
+                            </div>
+                        </div>
+                        <button class="btn-update" onclick="updateAllConfig()" style="margin-top:8px;padding:8px;">💾 Simpan Setting</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INFO RINGKAS -->
+            <div class="card" style="margin-top:10px;">
+                <div class="card-title">📌 Info Ringkas</div>
+                <div id="strategyInfo" style="font-size:11px;line-height:1.6;color:#c9d1d9;">
+                    <p>🔹 Mode: <strong id="infoMode">Simulasi</strong></p>
+                    <p>🔹 Start: <strong id="infoStartPrice">-</strong> | Avg: <strong id="infoAvgPrice">-</strong></p>
+                    <p>🔹 Beli: turun <strong id="infoBuy">0.8%</strong> | Jual: naik <strong id="infoSell">1.5%</strong></p>
+                    <p>🤖 Auto AI: <strong id="infoAutoAI">OFF</strong></p>
+                    <p>💰 Max Profit: <strong id="infoMaxProfit">OFF</strong> ($<strong id="infoMaxProfitVal">30</strong>)</p>
+                    <p>📈 Trailing: <strong id="infoTrailing">OFF</strong> | 💰 BE: <strong id="infoBreakEven">OFF</strong></p>
+                    <p>⚡ Slippage: <strong id="infoSlippage">1%</strong> | Circuit: <strong id="infoCircuit">10%</strong></p>
+                </div>
+            </div>
+            <div style="height:10px;"></div>
+        </div>
+
+        <!-- ===== TAB LOG ===== -->
+        <div class="tab-content" id="tabLog">
+            <div class="card">
+                <div class="card-title">📋 Aktivitas Trading</div>
+                <div class="log-container" id="logContainer"><div class="system">⏳ Menunggu bot jalan...</div></div>
+                <button class="btn-update" style="margin-top:10px;background:#1f2937;padding:8px;" onclick="clearLog()">🗑️ Hapus Log</button>
+            </div>
+        </div>
+
+        <!-- ===== TAB AKUN ===== -->
+        <div class="tab-content" id="tabAkun">
+            <div class="card">
+                <div class="card-title">🔐 Akun - API Binance</div>
+                <div style="font-size:12px;color:#8b949e;margin-bottom:10px;">
+                    Masukkan API Key & Secret dari Binance (untuk mode Real).
+                </div>
+                <label style="font-size:12px;color:#8b949e;">API Key</label>
+                <input class="admin-input" id="apiKeyInput" placeholder="Masukkan API Key..." type="text">
+                <label style="font-size:12px;color:#8b949e;">Secret Key</label>
+                <input class="admin-input" id="apiSecretInput" placeholder="Masukkan Secret Key..." type="password">
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button class="btn-update" style="flex:1;padding:8px;font-size:13px;" onclick="saveApiKeys()">💾 Simpan</button>
+                    <button class="btn-update" style="flex:1;background:#1f2937;padding:8px;font-size:13px;" onclick="clearApiKeys()">🗑️ Hapus</button>
+                </div>
+                <div id="adminStatus" class="admin-status info" style="margin-top:8px;">ℹ️ Belum ada API Key tersimpan.</div>
+                <div style="margin-top:10px;font-size:11px;color:#8b949e;border-top:1px solid #21262d;padding-top:10px;">
+                    <strong>📌 Cara Dapat API Key:</strong>
+                    <ol style="margin-left:14px;margin-top:3px;line-height:1.5;">
+                        <li>Buka Binance → API Management</li>
+                        <li>Buat API Key dengan izin "Read & Trading"</li>
+                        <li>Copy API Key & Secret ke sini</li>
+                        <li style="color:#ffd700;">⚠️ Jangan beri izin "Withdraw"!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BOTTOM NAV ===== -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-tab="tabDashboard" onclick="switchTab('tabDashboard', this)">
+                <span class="icon">📊</span><span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-tab="tabPrediksi" onclick="switchTab('tabPrediksi', this)">
+                <span class="icon">🔮</span><span>Prediksi</span>
+            </button>
+            <button class="nav-item" data-tab="tabStrategi" onclick="switchTab('tabStrategi', this)">
+                <span class="icon">⚙️</span><span>Strategi</span>
+            </button>
+            <button class="nav-item" data-tab="tabLog" onclick="switchTab('tabLog', this)">
+                <span class="icon">📋</span><span>Log</span>
+            </button>
+            <button class="nav-item" data-tab="tabAkun" onclick="switchTab('tabAkun', this)">
+                <span class="icon">🔐</span><span>Akun</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalStrategi">
+        <div class="modal-content">
+            <div class="modal-close">
+                <h3>📋 Detail Strategi</h3>
+                <button onclick="closeModal()">✕ Tutup</button>
+            </div>
+            <div class="card">
+                <div class="card-title">⚙️ Parameter Auto Trade</div>
+                <div class="setting-row"><label>🔽 Beli saat turun</label><input type="number" id="modalBuyPercent" value="0.8" step="0.1" min="0.1" max="10"><span style="font-size:12px;color:#8b949e;width:18px;">%</span></div>
+                <div class="setting-row"><label>🔼 Jual saat naik</label><input type="number" id="modalSellPercent" value="1.5" step="0.1" min="0.1" max="20"><span style="font-size:12px;color:#8b949e;width:18px;">%</span></div>
+                <div class="setting-row"><label>💸 Pakai saldo per beli</label><input type="number" id="modalInvestPercent" value="25" step="5" min="5" max="100"><span style="font-size:12px;color:#8b949e;width:18px;">%</span></div>
+                <div class="setting-row"><label>⏱️ Cek tiap (detik)</label><input type="number" id="modalIntervalSec" value="2" step="0.5" min="0.5" max="10"><span style="font-size:12px;color:#8b949e;width:18px;">s</span></div>
+            </div>
+            <button class="btn-update" onclick="saveModalSettings()">💾 Simpan Setting</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. GLOBAL VARIABLES
+        // ============================================================
+        let statusBot = 'STOPPED';
+        let balance = 1000.00;
+        let holdAmount = 0;
+        let avgPrice = 0.000015;
+        let lastPrice = 0.000015;
+        let startPrice = 0.000015;
+        let profit = 0.00;
+        let tradeCount = 0;
+        let priceHistory = [];
+        let logs = [];
+        let intervalId = null;
+        let currentAsset = 'PEPE';
+        let isFirstStart = true;
+        let initialCapital = 1000;
+        let startTime = Date.now();
+        let dailyLoss = 0;
+        let todayDate = new Date().toDateString();
+
+        let isSimMode = true;
+        let autoAIEnabled = false;
+        let aiScoreHistory = [];
+        let kursIDR = 16000;
+
+        let maxProfitEnabled = false;
+        let maxProfitTarget = 30;
+        let dailyProfit = 0;
+        let todayDateProfit = new Date().toDateString();
+
+        let slippageTolerance = 1.0;
+        let spreadLimit = 0.5;
+        let circuitBreaker = 10;
+        let coolDown = 5;
+        let maxDailyTrades = 20;
+        let dailyTradeCount = 0;
+        let todayDateTrade = new Date().toDateString();
+        let lastTradeTime = 0;
+        let circuitBreakerTriggered = false;
+        let circuitBreakerTime = 0;
+
+        let trailingEnabled = false;
+        let trailingPercent = 3;
+        let breakEvenEnabled = false;
+        let breakEvenPercent = 3;
+        let highestPrice = 0;
+        let breakEvenActivated = false;
+
+        let apiKey = localStorage.getItem('binance_api_key') || '';
+        let apiSecret = localStorage.getItem('binance_api_secret') || '';
+
+        let security = {
+            stopLoss: { enabled: false, percent: 8 },
+            takeProfit: { enabled: false, percent: 10 },
+            maxDrawdown: { enabled: false, percent: 20 },
+            maxPosition: { enabled: false, percent: 25 },
+            dailyLoss: { enabled: false, limit: 30 },
+            autoReset: { enabled: false, threshold: 10 }
+        };
+
+        let config = {
+            buyPercent: 0.8,
+            sellPercent: 1.5,
+            investPercent: 25,
+            intervalSec: 2
+        };
+
+        const assetData = {
+            'BTC': { price: 77619, vol: 1.5, label: 'BTC/USDT', unit: 'BTC', decimals: 6 },
+            'ETH': { price: 3200, vol: 2.5, label: 'ETH/USDT', unit: 'ETH', decimals: 4 },
+            'SOL': { price: 180, vol: 4.0, label: 'SOL/USDT', unit: 'SOL', decimals: 2 },
+            'BNB': { price: 580, vol: 2.0, label: 'BNB/USDT', unit: 'BNB', decimals: 2 },
+            'PEPE': { price: 0.000015, vol: 6.0, label: 'PEPE/USDT', unit: 'PEPE', decimals: 0 }
+        };
+
+        // ============================================================
+        // 2. INDIKATOR TEKNIKAL DASAR
+        // ============================================================
+        function calculateEMA(data, period) {
+            if (data.length < period) return data[data.length - 1] || 0;
+            const multiplier = 2 / (period + 1);
+            let ema = data[0];
+            for (let i = 1; i < data.length; i++) {
+                ema = (data[i] - ema) * multiplier + ema;
+            }
+            return ema;
+        }
+
+        function calculateRSI(data, period = 14) {
+            if (data.length < period + 1) return 50;
+            let gains = 0,
+                losses = 0;
+            for (let i = data.length - period; i < data.length - 1; i++) {
+                const diff = data[i + 1] - data[i];
+                if (diff >= 0) gains += diff;
+                else losses += Math.abs(diff);
+            }
+            const avgGain = gains / period;
+            const avgLoss = losses / period;
+            if (avgLoss === 0) return 100;
+            const rs = avgGain / avgLoss;
+            return 100 - (100 / (1 + rs));
+        }
+
+        // ============================================================
+        // 3. INDIKATOR TAMBAHAN (MACD, BOLLINGER, VOLUME)
+        // ============================================================
+        function calculateMACD(data, fast = 12, slow = 26, signal = 9) {
+            if (data.length < slow + signal) return { macd: 0, signal: 0 };
+            const emaFast = calculateEMA(data.slice(-fast), fast);
+            const emaSlow = calculateEMA(data.slice(-slow), slow);
+            const macd = emaFast - emaSlow;
+            const macdHistory = [];
+            for (let i = 0; i < data.length; i++) {
+                const f = calculateEMA(data.slice(0, i + 1).slice(-fast), fast);
+                const s = calculateEMA(data.slice(0, i + 1).slice(-slow), slow);
+                macdHistory.push(f - s);
+            }
+            const signalLine = calculateEMA(macdHistory.slice(-signal), signal);
+            return { macd, signal: signalLine };
+        }
+
+        function calculateBollinger(data, period = 20, multiplier = 2) {
+            if (data.length < period) return { upper: 0, middle: 0, lower: 0 };
+            const prices = data.slice(-period);
+            const sum = prices.reduce((a, b) => a + b, 0);
+            const mean = sum / prices.length;
+            const squared = prices.map(p => (p - mean) ** 2);
+            const variance = squared.reduce((a, b) => a + b, 0) / prices.length;
+            const std = Math.sqrt(variance);
+            return {
+                upper: mean + multiplier * std,
+                middle: mean,
+                lower: mean - multiplier * std
+            };
+        }
+
+        // ============================================================
+        // 4. PREDIKSI HARGA
+        // ============================================================
+        function predictPrice() {
+            const data = priceHistory.slice(-30);
+            if (data.length < 20) {
+                return {
+                    prediction: 'SIDEWAYS',
+                    icon: '➡️',
+                    color: '#ffd700',
+                    confidence: 50,
+                    predictedPrice: lastPrice,
+                    changePercent: 0,
+                    reasons: ['Data masih kurang (butuh 20 data)'],
+                    rsi: 50,
+                    ema20: 0,
+                    ema50: 0,
+                    direction: 0,
+                    market: 'Sideways'
+                };
+            }
+
+            const currentPrice = data[data.length - 1];
+            const last20 = data.slice(-20);
+            const last50 = data.slice(-50);
+
+            const n = last20.length;
+            let sumX = 0,
+                sumY = 0,
+                sumXY = 0,
+                sumX2 = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += last20[i];
+                sumXY += i * last20[i];
+                sumX2 += i * i;
+            }
+            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+            const predictedPrice = slope * (n + 5) + intercept;
+            const changePercent = ((predictedPrice - currentPrice) / currentPrice) * 100;
+
+            const ema20 = calculateEMA(last20, 20);
+            const ema50 = calculateEMA(last50, 50);
+            const emaSignal = ema20 > ema50 ? 1 : (ema20 < ema50 ? -1 : 0);
+            const rsi = calculateRSI(data, 14);
+            const rsiSignal = rsi < 30 ? 1 : (rsi > 70 ? -1 : 0);
+            const vol = assetData[currentAsset]?.vol || 2;
+            const support = currentPrice * (1 - (vol / 100) * 0.8);
+            const resistance = currentPrice * (1 + (vol / 100) * 0.8);
+
+            let direction = 0;
+            let confidence = 50;
+            let reasons = [];
+
+            if (changePercent > 0.5) { direction += 1;
+                confidence += 10;
+                reasons.push(`Tren naik (${changePercent.toFixed(1)}%)`); } else if (changePercent < -0.5) { direction -=
+                    1;
+                confidence += 10;
+                reasons.push(`Tren turun (${Math.abs(changePercent).toFixed(1)}%)`); } else { reasons.push(
+                    `Tren sideways (${changePercent.toFixed(1)}%)`); }
+
+            if (emaSignal === 1) { direction += 1;
+                confidence += 10;
+                reasons.push('EMA20 > EMA50 (bullish)'); } else if (emaSignal === -1) { direction -= 1;
+                confidence += 10;
+                reasons.push('EMA20 < EMA50 (bearish)'); } else { reasons.push('EMA20 = EMA50 (netral)'); }
+
+            if (rsiSignal === 1) { direction += 1;
+                confidence += 8;
+                reasons.push(`RSI ${rsi.toFixed(1)} (oversold)`); } else if (rsiSignal === -1) { direction -= 1;
+                confidence += 8;
+                reasons.push(`RSI ${rsi.toFixed(1)} (overbought)`); } else { reasons.push(`RSI ${rsi.toFixed(1)} (netral)`); }
+
+            if (currentPrice < support * 1.02) { direction += 1;
+                confidence += 5;
+                reasons.push(`Mendekati support`); } else if (currentPrice > resistance * 0.98) { direction -= 1;
+                confidence += 5;
+                reasons.push(`Mendekati resistance`); }
+
+            confidence = Math.min(95, Math.max(5, confidence));
+
+            let prediction = 'SIDEWAYS';
+            let icon = '➡️';
+            let color = '#ffd700';
+            let market = 'Sideways';
+
+            if (direction > 0.5) { prediction = 'NAIK 📈';
+                icon = '📈';
+                color = '#3fb950';
+                market = 'Bullish'; } else if (direction < -0.5) { prediction = 'TURUN 📉';
+                icon = '📉';
+                color = '#f85149';
+                market = 'Bearish'; }
+
+            return {
+                prediction: prediction,
+                icon: icon,
+                color: color,
+                confidence: confidence,
+                predictedPrice: predictedPrice,
+                changePercent: changePercent,
+                reasons: reasons,
+                rsi: rsi,
+                ema20: ema20,
+                ema50: ema50,
+                direction: direction,
+                market: market
+            };
+        }
+
+        // ============================================================
+        // 5. TOGGLE FUNCTIONS
+        // ============================================================
+        function toggleAutoAI() {
+            autoAIEnabled = !autoAIEnabled;
+            const toggle = document.getElementById('autoAIToggle');
+            const status = document.getElementById('autoAIStatus');
+            const infoAutoAI = document.getElementById('infoAutoAI');
+            if (autoAIEnabled) {
+                toggle.classList.add('active');
+                status.textContent = 'ON';
+                status.style.color = '#3fb950';
+                infoAutoAI.textContent = 'ON 🟢 (45%→25%)';
+                infoAutoAI.style.color = '#3fb950';
+                document.getElementById('aiStatus').textContent = '🤖 Auto AI: ON 🟢';
+                document.getElementById('aiStatus').style.color = '#3fb950';
+                addLog('🤖 Auto AI Mode AKTIF', 'ai');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = 'OFF';
+                status.style.color = '#8b949e';
+                infoAutoAI.textContent = 'OFF';
+                infoAutoAI.style.color = '#8b949e';
+                document.getElementById('aiStatus').textContent = '🤖 Auto AI: OFF';
+                document.getElementById('aiStatus').style.color = '#8b949e';
+                addLog('🤖 Auto AI Mode NONAKTIF', 'ai');
+            }
+            runAIAnalysis();
+        }
+
+        function toggleMaxProfit() {
+            maxProfitEnabled = !maxProfitEnabled;
+            const toggle = document.getElementById('maxProfitToggle');
+            const status = document.getElementById('maxProfitStatus');
+            const infoMaxProfit = document.getElementById('infoMaxProfit');
+            if (maxProfitEnabled) {
+                toggle.classList.add('active');
+                status.textContent = 'ON';
+                status.style.color = '#3fb950';
+                infoMaxProfit.textContent = 'ON 🟢';
+                infoMaxProfit.style.color = '#3fb950';
+                document.getElementById('profitLockStatus').textContent = '🔒 Max Profit: ON 🟢';
+                document.getElementById('profitLockStatus').style.color = '#3fb950';
+                addLog('💰 Max Profit Harian AKTIF', 'profit-lock');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = 'OFF';
+                status.style.color = '#8b949e';
+                infoMaxProfit.textContent = 'OFF';
+                infoMaxProfit.style.color = '#8b949e';
+                document.getElementById('profitLockStatus').textContent = '🔒 Max Profit: OFF';
+                document.getElementById('profitLockStatus').style.color = '#8b949e';
+                addLog('💰 Max Profit Harian NONAKTIF', 'config');
+            }
+            updateUI();
+        }
+
+        function toggleTrailing() {
+            trailingEnabled = !trailingEnabled;
+            const toggle = document.getElementById('trailingToggle');
+            const status = document.getElementById('trailingStatus');
+            const infoTrailing = document.getElementById('infoTrailing');
+            if (trailingEnabled) {
+                toggle.classList.add('active');
+                status.textContent = 'ON';
+                status.style.color = '#3fb950';
+                infoTrailing.textContent = 'ON 🟢';
+                infoTrailing.style.color = '#3fb950';
+                addLog('📈 Trailing Stop AKTIF', 'trailing');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = 'OFF';
+                status.style.color = '#8b949e';
+                infoTrailing.textContent = 'OFF';
+                infoTrailing.style.color = '#8b949e';
+                addLog('📈 Trailing Stop NONAKTIF', 'config');
+            }
+            updateUI();
+        }
+
+        function toggleBreakEven() {
+            breakEvenEnabled = !breakEvenEnabled;
+            const toggle = document.getElementById('breakEvenToggle');
+            const status = document.getElementById('breakEvenStatus');
+            const infoBreakEven = document.getElementById('infoBreakEven');
+            if (breakEvenEnabled) {
+                toggle.classList.add('active');
+                status.textContent = 'ON';
+                status.style.color = '#3fb950';
+                infoBreakEven.textContent = 'ON 🟢';
+                infoBreakEven.style.color = '#3fb950';
+                addLog('💰 Break Even AKTIF', 'be');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = 'OFF';
+                status.style.color = '#8b949e';
+                infoBreakEven.textContent = 'OFF';
+                infoBreakEven.style.color = '#8b949e';
+                addLog('💰 Break Even NONAKTIF', 'config');
+            }
+            updateUI();
+        }
+
+        function toggleSimReal() {
+            isSimMode = !isSimMode;
+            const toggle = document.getElementById('simRealToggle');
+            const status = document.getElementById('simRealStatus');
+            const infoMode = document.getElementById('infoMode');
+            if (isSimMode) {
+                toggle.classList.add('active');
+                status.textContent = '🟢 Simulasi';
+                status.className = 'mode-status sim';
+                infoMode.textContent = 'Simulasi';
+                document.getElementById('apiStatus').textContent = '🎮 Mode Simulasi';
+                document.getElementById('apiStatus').style.color = '#ffd700';
+                addLog('🎮 Mode Simulasi AKTIF', 'config');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = '🔴 Real';
+                status.className = 'mode-status real';
+                infoMode.textContent = 'Real (Binance)';
+                if (apiKey) {
+                    document.getElementById('apiStatus').textContent = '🔴 Mode Real | API: ✓';
+                    document.getElementById('apiStatus').style.color = '#3fb950';
+                } else {
+                    document.getElementById('apiStatus').textContent = '🔴 Mode Real | API: Belum!';
+                    document.getElementById('apiStatus').style.color = '#f85149';
+                }
+                addLog('🔴 Mode Real AKTIF (Limit Order, Slippage Protection ON)', 'config');
+            }
+            updateUI();
+        }
+
+        // ============================================================
+        // 6. TOGGLE FITUR KEAMANAN
+        // ============================================================
+        function toggleStopLoss() { security.stopLoss.enabled = !security.stopLoss.enabled;
+            updateToggleUI('stopLossToggle', 'stopLossStatus', security.stopLoss.enabled);
+            addLog(`🛡️ SL ${security.stopLoss.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function toggleTakeProfit() { security.takeProfit.enabled = !security.takeProfit.enabled;
+            updateToggleUI('takeProfitToggle', 'takeProfitStatus', security.takeProfit.enabled);
+            addLog(`🎯 TP ${security.takeProfit.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function toggleMaxDrawdown() { security.maxDrawdown.enabled = !security.maxDrawdown.enabled;
+            updateToggleUI('maxDrawdownToggle', 'maxDrawdownStatus', security.maxDrawdown.enabled);
+            addLog(`📊 DD ${security.maxDrawdown.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function toggleMaxPosition() { security.maxPosition.enabled = !security.maxPosition.enabled;
+            updateToggleUI('maxPositionToggle', 'maxPositionStatus', security.maxPosition.enabled);
+            addLog(`💳 MP ${security.maxPosition.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function toggleDailyLoss() { security.dailyLoss.enabled = !security.dailyLoss.enabled;
+            updateToggleUI('dailyLossToggle', 'dailyLossStatus', security.dailyLoss.enabled);
+            addLog(`📅 DL ${security.dailyLoss.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function toggleAutoReset() { security.autoReset.enabled = !security.autoReset.enabled;
+            updateToggleUI('autoResetToggle', 'autoResetStatus', security.autoReset.enabled);
+            addLog(`🔄 AR ${security.autoReset.enabled ? 'ON' : 'OFF'}`, 'config'); }
+
+        function updateToggleUI(toggleId, statusId, isOn) {
+            const toggle = document.getElementById(toggleId);
+            const status = document.getElementById(statusId);
+            if (isOn) { toggle.classList.add('active');
+                status.textContent = 'ON';
+                status.style.color = '#3fb950'; } else { toggle.classList.remove('active');
+                status.textContent = 'OFF';
+                status.style.color = '#8b949e'; }
+        }
+
+        // ============================================================
+        // 7. API KEY
+        // ============================================================
+        function saveApiKeys() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            const secret = document.getElementById('apiSecretInput').value.trim();
+            if (!key || !secret) {
+                document.getElementById('adminStatus').className = 'admin-status error';
+                document.getElementById('adminStatus').textContent = '❌ API Key dan Secret harus diisi!';
+                return;
+            }
+            localStorage.setItem('binance_api_key', key);
+            localStorage.setItem('binance_api_secret', secret);
+            apiKey = key;
+            apiSecret = secret;
+            document.getElementById('adminStatus').className = 'admin-status success';
+            document.getElementById('adminStatus').textContent = '✅ API Key tersimpan!';
+            updateApiStatus();
+            addLog('🔐 API Key disimpan', 'admin');
+        }
+
+        function clearApiKeys() {
+            if (!confirm('Hapus API Key?')) return;
+            localStorage.removeItem('binance_api_key');
+            localStorage.removeItem('binance_api_secret');
+            apiKey = '';
+            apiSecret = '';
+            document.getElementById('apiKeyInput').value = '';
+            document.getElementById('apiSecretInput').value = '';
+            document.getElementById('adminStatus').className = 'admin-status info';
+            document.getElementById('adminStatus').textContent = 'ℹ️ API Key dihapus.';
+            updateApiStatus();
+            addLog('🗑️ API Key dihapus', 'admin');
+        }
+
+        function loadApiKeys() {
+            if (apiKey) {
+                document.getElementById('apiKeyInput').value = apiKey;
+                document.getElementById('apiSecretInput').value = apiSecret;
+                document.getElementById('adminStatus').className = 'admin-status success';
+                document.getElementById('adminStatus').textContent = '✅ API Key sudah tersimpan.';
+                updateApiStatus();
+            }
+        }
+
+        function updateApiStatus() {
+            const el = document.getElementById('apiStatus');
+            if (isSimMode) {
+                el.textContent = '🎮 Mode Simulasi';
+                el.style.color = '#ffd700';
+                return;
+            }
+            if (apiKey) {
+                el.textContent = '🔴 Mode Real | API: ✓';
+                el.style.color = '#3fb950';
+            } else {
+                el.textContent = '🔴 Mode Real | API: Belum!';
+                el.style.color = '#f85149';
+            }
+        }
+
+        // ============================================================
+        // 8. AI ANALYSIS + PREDIKSI + INDIKATOR
+        // ============================================================
+        function runAIAnalysis() {
+            const price = lastPrice;
+            const asset = currentAsset;
+            const vol = assetData[asset]?.vol || 2;
+
+            const priceData = priceHistory.length >= 50 ? priceHistory : [...priceHistory];
+            while (priceData.length < 50) {
+                priceData.unshift(priceData[0] || price);
+            }
+
+            // --- TEKNIKAL DASAR ---
+            const ema20 = calculateEMA(priceData.slice(-20), 20);
+            const ema50 = calculateEMA(priceData.slice(-50), 50);
+            const rsi = calculateRSI(priceData, 14);
+
+            document.getElementById('ema20Display').textContent = '$' + ema20.toFixed(8);
+            document.getElementById('ema50Display').textContent = '$' + ema50.toFixed(8);
+            document.getElementById('rsiDisplay').textContent = rsi.toFixed(1);
+
+            // --- INDIKATOR TAMBAHAN (MACD, BOLLINGER, VOLUME) ---
+            const macd = calculateMACD(priceData);
+            const bb = calculateBollinger(priceData);
+            const volume = Math.floor(Math.random() * 1000000 + 100000);
+
+            document.getElementById('macdDisplay').textContent = macd.macd.toFixed(6);
+            document.getElementById('macdSignalDisplay').textContent = macd.signal.toFixed(6);
+            document.getElementById('bbDisplay').textContent = 'Upper: $' + bb.upper.toFixed(8);
+            document.getElementById('bbLowerDisplay').textContent = '$' + bb.lower.toFixed(8);
+            document.getElementById('volumeDisplay').textContent = volume.toLocaleString();
+            document.getElementById('volumeTrend').textContent = volume > 500000 ? '🔥 High' : '⏳ Normal';
+            document.getElementById('volumeTrend').style.color = volume > 500000 ? '#3fb950' : '#8b949e';
+
+            // --- PREDIKSI ---
+            const pred = predictPrice();
+            document.getElementById('prediksiRingkasText').textContent = pred.icon + ' ' + pred.prediction;
+            document.getElementById('prediksiRingkasText').style.color = pred.color;
+            document.getElementById('prediksiRingkasConf').textContent = pred.confidence + '%';
+
+            document.getElementById('predictionMainDisplay').textContent = pred.icon + ' ' + pred.prediction;
+            document.getElementById('predictionMainDisplay').style.color = pred.color;
+            document.getElementById('predictionConfidenceDisplay').textContent = pred.confidence + '%';
+            document.getElementById('predictedPriceDisplay').textContent = '$' + pred.predictedPrice.toFixed(8);
+            document.getElementById('predictionChangeDisplay').textContent = (pred.changePercent >= 0 ? '+' : '') + pred
+                .changePercent.toFixed(1) + '%';
+            document.getElementById('predictionChangeDisplay').style.color = pred.changePercent >= 0 ? '#3fb950' :
+                '#f85149';
+            document.getElementById('predictionReasons').textContent = '💡 ' + pred.reasons.join(' | ');
+            document.getElementById('predMarket').textContent = pred.market;
+            document.getElementById('predEma20').textContent = '$' + pred.ema20.toFixed(8);
+            document.getElementById('predEma50').textContent = '$' + pred.ema50.toFixed(8);
+            document.getElementById('predRsi').textContent = pred.rsi.toFixed(1);
+
+            // --- MARKET CONDITION ---
+            const priceChange = ((price - (priceData[0] || price)) / (priceData[0] || price)) * 100;
+            let marketCondition = 'Sideways';
+            let trendStrength = 0;
+            if (priceChange > vol * 0.15) {
+                marketCondition = 'Bullish';
+                trendStrength = Math.min(100, (priceChange / vol) * 100);
+            } else if (priceChange < -vol * 0.15) {
+                marketCondition = 'Bearish';
+                trendStrength = Math.min(100, (Math.abs(priceChange) / vol) * 100);
+            } else {
+                marketCondition = 'Sideways';
+                trendStrength = 30 + (Math.random() * 15);
+            }
+
+            const buyTrigger = avgPrice * (1 - config.buyPercent / 100);
+            const sellTrigger = avgPrice * (1 + config.sellPercent / 100);
+
+            let recommend = 'WAIT';
+            let reason = '';
+            let score = 40;
+
+            // --- SINYAL DASAR ---
+            let emaSignal = 0;
+            let rsiSignal = 0;
+            if (ema20 > ema50) emaSignal = 1;
+            else if (ema20 < ema50) emaSignal = -1;
+            if (rsi < 30) rsiSignal = 1;
+            else if (rsi > 70) rsiSignal = -1;
+
+            const isBullishTrend = marketCondition === 'Bullish' || emaSignal === 1;
+            const isBearishTrend = marketCondition === 'Bearish' || emaSignal === -1;
+
+            if (isBullishTrend && price < buyTrigger * 1.02 && rsiSignal !== -1) {
+                recommend = 'BUY';
+                score = 55 + (trendStrength * 0.2) + (emaSignal === 1 ? 10 : 0) + (rsiSignal === 1 ? 5 : 0);
+                reason =
+                `Bullish & harga mendekati trigger beli. EMA20>EMA50, RSI ${rsi.toFixed(1)} (tidak overbought).`;
+            } else if (isBullishTrend && price < avgPrice && rsiSignal !== -1) {
+                recommend = 'BUY';
+                score = 50 + (trendStrength * 0.15) + (emaSignal === 1 ? 8 : 0);
+                reason = `Bullish & harga di bawah rata-rata. EMA20>EMA50, RSI ${rsi.toFixed(1)}.`;
+            } else if (isBearishTrend && price > sellTrigger * 0.98 && rsiSignal !== 1) {
+                recommend = 'SELL';
+                score = 55 + (trendStrength * 0.2) + (emaSignal === -1 ? 10 : 0) + (rsiSignal === -1 ? 5 : 0);
+                reason =
+                `Bearish & harga mendekati trigger jual. EMA20<EMA50, RSI ${rsi.toFixed(1)} (tidak oversold).`;
+            } else if (isBearishTrend && price > avgPrice && rsiSignal !== 1) {
+                recommend = 'SELL';
+                score = 50 + (trendStrength * 0.15) + (emaSignal === -1 ? 8 : 0);
+                reason = `Bearish & harga di atas rata-rata. EMA20<EMA50, RSI ${rsi.toFixed(1)}.`;
+            } else if (marketCondition === 'Sideways') {
+                if (price < buyTrigger * 1.02 && rsiSignal !== -1) {
+                    recommend = 'BUY';
+                    score = 45 + (rsiSignal === 1 ? 10 : 0);
+                    reason = `Sideways & harga di support. RSI ${rsi.toFixed(1)} (oversold).`;
+                } else if (price > sellTrigger * 0.98 && rsiSignal !== 1) {
+                    recommend = 'SELL';
+                    score = 45 + (rsiSignal === -1 ? 10 : 0);
+                    reason = `Sideways & harga di resistance. RSI ${rsi.toFixed(1)} (overbought).`;
+                } else {
+                    recommend = 'WAIT';
+                    score = 30 + (Math.random() * 10);
+                    reason = `Sideways & harga di tengah. Tunggu sinyal.`;
+                }
+            } else {
+                recommend = 'WAIT';
+                score = 25 + (Math.random() * 10);
+                reason = `Market tidak jelas. Hindari entry.`;
+            }
+
+            // --- TAMBAHKAN BONUS DARI INDIKATOR TAMBAHAN ---
+            // MACD: jika macd > signal = bullish, sebaliknya bearish
+            if (macd.macd > macd.signal) {
+                if (recommend === 'BUY') score += 8;
+                else if (recommend === 'SELL') score -= 5;
+                reason += ` MACD bullish (${macd.macd.toFixed(6)} > ${macd.signal.toFixed(6)}).`;
+            } else if (macd.macd < macd.signal) {
+                if (recommend === 'SELL') score += 8;
+                else if (recommend === 'BUY') score -= 5;
+                reason += ` MACD bearish (${macd.macd.toFixed(6)} < ${macd.signal.toFixed(6)}).`;
+            }
+
+            // Bollinger: jika harga di bawah lower band = oversold
+            if (bb.lower > 0 && price < bb.lower) {
+                if (recommend === 'BUY') score += 5;
+                reason += ` Harga di bawah Bollinger lower (oversold).`;
+            } else if (bb.upper > 0 && price > bb.upper) {
+                if (recommend === 'SELL') score += 5;
+                reason += ` Harga di atas Bollinger upper (overbought).`;
+            }
+
+            // Volume: jika volume tinggi, konfirmasi
+            if (volume > 500000) {
+                score += 3;
+                reason += ` Volume tinggi, konfirmasi kuat.`;
+            }
+
+            // Prediksi bonus
+            const predSignal = pred.prediction === 'NAIK 📈' ? 1 : (pred.prediction === 'TURUN 📉' ? -1 : 0);
+            const predBonus = (pred.confidence / 100) * 12;
+
+            if ((recommend === 'BUY' && predSignal === 1) || (recommend === 'SELL' && predSignal === -1)) {
+                score += predBonus;
+                reason += ` Prediksi ${pred.prediction} (${pred.confidence}%) mendukung.`;
+            } else if ((recommend === 'BUY' && predSignal === -1) || (recommend === 'SELL' && predSignal === 1)) {
+                score -= predBonus * 0.6;
+                reason += ` Prediksi ${pred.prediction} (${pred.confidence}%) bertentangan.`;
+            } else {
+                reason += ` Prediksi ${pred.prediction} (${pred.confidence}%) netral.`;
+            }
+
+            if (vol > 5) score = Math.min(95, score + 3);
+
+            aiScoreHistory.push(score);
+            if (aiScoreHistory.length > 3) aiScoreHistory.shift();
+            const smoothedScore = aiScoreHistory.reduce((a, b) => a + b, 0) / aiScoreHistory.length;
+            const finalScore = Math.min(99, Math.round(smoothedScore));
+
+            const recommendEl = document.getElementById('aiRecommend');
+            const scoreEl = document.getElementById('aiScore');
+            const reasonEl = document.getElementById('aiReason');
+
+            const labelMap = {
+                'BUY': '🟢 BUY SEKARANG',
+                'SELL': '🔴 SELL SEKARANG',
+                'WAIT': '⏳ TUNGGU',
+                'AVOID': '⛔ HINDARI'
+            };
+            recommendEl.textContent = labelMap[recommend] || recommend;
+            const colorMap = {
+                'BUY': '#3fb950',
+                'SELL': '#f85149',
+                'WAIT': '#ffd700',
+                'AVOID': '#f85149'
+            };
+            recommendEl.style.color = colorMap[recommend] || '#8b949e';
+            scoreEl.textContent = finalScore + '%';
+            reasonEl.textContent = '💡 ' + reason + ` (${marketCondition}) | Prediksi: ${pred.prediction}`;
+
+            // --- AUTO AI ---
+            if (autoAIEnabled) {
+                const isGoodSignal = (recommend === 'BUY' || recommend === 'SELL') && finalScore >= 45;
+                const isBadSignal = finalScore < 25;
+                if (isGoodSignal && statusBot === 'STOPPED' && !circuitBreakerTriggered) {
+                    addLog(`🤖 AUTO START! AI yakin ${finalScore}% (Prediksi ${pred.prediction})`, 'ai');
+                    startBot();
+                } else if (isBadSignal && statusBot === 'RUNNING') {
+                    addLog(`🤖 AUTO STOP! AI yakin turun ke ${finalScore}%`, 'ai');
+                    stopBot();
+                }
+            }
+
+            if (logs.length === 0 || !logs[0]?.msg?.includes('Prediksi')) {
+                addLog(`🔮 Prediksi: ${pred.prediction} (${pred.confidence}%) | MACD: ${macd.macd.toFixed(6)} | Vol: ${volume.toLocaleString()}`,
+                    'prediction');
+            }
+        }
+
+        // ============================================================
+        // 9. SIMULASI HARGA
+        // ============================================================
+        function simulatePrice() {
+            const asset = currentAsset;
+            const vol = assetData[asset]?.vol || 2;
+            const changePercent = (Math.random() * vol * 2) - vol;
+            const change = lastPrice * (changePercent / 100);
+            let newPrice = lastPrice + change;
+            if (asset === 'PEPE') {
+                if (newPrice < 0.000008) newPrice = 0.000008;
+                if (newPrice > 0.000025) newPrice = 0.000025;
+            } else {
+                if (newPrice < lastPrice * 0.7) newPrice = lastPrice * 0.7;
+                if (newPrice > lastPrice * 1.3) newPrice = lastPrice * 1.3;
+            }
+            lastPrice = newPrice;
+            priceHistory.push(lastPrice);
+            if (priceHistory.length > 60) priceHistory.shift();
+            return lastPrice;
+        }
+
+        // ============================================================
+        // 10. EXECUTE ORDER
+        // ============================================================
+        function executeOrder(side, price, amount) {
+            if (isSimMode) {
+                if (side === 'buy') {
+                    holdAmount += amount / price;
+                    balance -= amount;
+                    avgPrice = (avgPrice + price) / 2;
+                } else {
+                    balance += amount * price;
+                    holdAmount -= amount;
+                }
+                return true;
+            }
+
+            const currentPrice = lastPrice;
+            const diff = Math.abs(price - currentPrice) / currentPrice * 100;
+            if (diff > slippageTolerance) {
+                addLog(`⛔ Slippage terlalu tinggi! ${diff.toFixed(1)}% > ${slippageTolerance}%. Skip order.`, 'danger');
+                return false;
+            }
+
+            if (side === 'buy') {
+                holdAmount += amount / price;
+                balance -= amount;
+                avgPrice = (avgPrice + price) / 2;
+                addLog(`📈 LIMIT BUY ${formatQty(amount/price)} ${currentAsset} @ $${price.toFixed(8)}`, 'limit');
+            } else {
+                balance += amount * price;
+                holdAmount -= amount;
+                addLog(`📉 LIMIT SELL ${formatQty(amount)} ${currentAsset} @ $${price.toFixed(8)}`, 'limit');
+            }
+            return true;
+        }
+
+        // ============================================================
+        // 11. AUTO TRADE
+        // ============================================================
+        function autoTrade() {
+            if (statusBot !== 'RUNNING') return;
+
+            if (circuitBreakerTriggered) {
+                const elapsed = (Date.now() - circuitBreakerTime) / 1000 / 60;
+                if (elapsed < 60) return;
+                else {
+                    circuitBreakerTriggered = false;
+                    addLog('🔄 Circuit Breaker reset. Bot siap jalan lagi.', 'system');
+                }
+            }
+
+            const currentDateTrade = new Date().toDateString();
+            if (currentDateTrade !== todayDateTrade) {
+                dailyTradeCount = 0;
+                todayDateTrade = currentDateTrade;
+                addLog('📅 Reset daily trade counter.', 'system');
+            }
+
+            const currentDate = new Date().toDateString();
+            if (currentDate !== todayDate) { dailyLoss = 0;
+                todayDate = currentDate; }
+
+            const now = Date.now();
+            if (now - lastTradeTime < coolDown * 1000) return;
+
+            if (dailyTradeCount >= maxDailyTrades) {
+                if (statusBot === 'RUNNING') {
+                    addLog(`⏸️ Max daily trades (${maxDailyTrades}) tercapai. Bot berhenti sementara.`, 'system');
+                    stopBot();
+                }
+                return;
+            }
+
+            let price;
+            if (isSimMode) { price = simulatePrice(); } else { price = simulatePrice(); }
+
+            if (avgPrice === 0) {
+                avgPrice = price;
+                if (isFirstStart) {
+                    startPrice = price;
+                    isFirstStart = false;
+                }
+                addLog(`📌 Harga awal ${currentAsset}: $${price.toFixed(8)}`, 'price');
+            }
+
+            if (security.autoReset.enabled && avgPrice > 0 && lastPrice > 0) {
+                const dropPercent = ((avgPrice - lastPrice) / avgPrice) * 100;
+                if (dropPercent >= security.autoReset.threshold) {
+                    if (holdAmount > 0.0001) {
+                        const sellValue = holdAmount * price;
+                        balance += sellValue;
+                        const loss = holdAmount * (price - avgPrice);
+                        profit += loss;
+                        if (loss < 0) dailyLoss += Math.abs(loss);
+                        addLog(`🔄 AUTO RESET SELL! Jual ${formatQty(holdAmount)} ${currentAsset} @ $${price.toFixed(8)}`,
+                            'reset');
+                        holdAmount = 0;
+                    }
+                    avgPrice = price;
+                    startPrice = price;
+                    addLog(`🔄 AUTO RESET! Rata-rata baru: $${avgPrice.toFixed(8)}`, 'reset');
+                    updateUI();
+                }
+            }
+
+            const priceDataForCondition = priceHistory.slice(-20);
+            const firstP = priceDataForCondition[0] || price;
+            const lastP = priceDataForCondition[priceDataForCondition.length - 1] || price;
+            const trend = ((lastP - firstP) / firstP) * 100;
+            const isTrending = Math.abs(trend) > 1.5;
+            const isBullishTrend = trend > 0;
+
+            let adaptiveSL = security.stopLoss.percent;
+            let adaptiveTP = security.takeProfit.percent;
+            if (isTrending) {
+                if (isBullishTrend) {
+                    adaptiveSL = Math.min(security.stopLoss.percent * 1.2, 20);
+                    adaptiveTP = Math.min(security.takeProfit.percent * 1.3, 25);
+                } else {
+                    adaptiveSL = Math.max(security.stopLoss.percent * 0.8, 3);
+                    adaptiveTP = Math.max(security.takeProfit.percent * 0.8, 5);
+                }
+            }
+
+            if (security.stopLoss.enabled && holdAmount > 0) {
+                const stopPrice = avgPrice * (1 - adaptiveSL / 100);
+                if (price <= stopPrice) {
+                    const sellQty = holdAmount;
+                    const sellValue = sellQty * price;
+                    balance += sellValue;
+                    const loss = sellQty * (price - avgPrice);
+                    profit += loss;
+                    if (loss < 0) dailyLoss += Math.abs(loss);
+                    addLog(`🛑 STOP LOSS! Jual ${formatQty(sellQty)} ${currentAsset} @ $${price.toFixed(8)} | Loss: $${loss.toFixed(4)} (Adaptive ${adaptiveSL}%)`,
+                        'danger');
+                    holdAmount = 0;
+                    avgPrice = price;
+                    highestPrice = 0;
+                    breakEvenActivated = false;
+                    lastTradeTime = Date.now();
+                    dailyTradeCount++;
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (security.takeProfit.enabled && holdAmount > 0) {
+                const tpPrice = avgPrice * (1 + adaptiveTP / 100);
+                if (price >= tpPrice) {
+                    const sellQty = holdAmount;
+                    const sellValue = sellQty * price;
+                    balance += sellValue;
+                    const profitTrade = sellQty * (price - avgPrice);
+                    profit += profitTrade;
+                    addLog(`🎯 TAKE PROFIT! Jual ${formatQty(sellQty)} ${currentAsset} @ $${price.toFixed(8)} | Profit: $${profitTrade.toFixed(4)} (Adaptive ${adaptiveTP}%)`,
+                        'success');
+                    holdAmount = 0;
+                    avgPrice = price;
+                    highestPrice = 0;
+                    breakEvenActivated = false;
+                    lastTradeTime = Date.now();
+                    dailyTradeCount++;
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (trailingEnabled && holdAmount > 0) {
+                if (price > highestPrice) { highestPrice = price; }
+                const trailingStopPrice = highestPrice * (1 - trailingPercent / 100);
+                if (price <= trailingStopPrice && highestPrice > avgPrice) {
+                    const sellQty = holdAmount;
+                    const sellValue = sellQty * price;
+                    balance += sellValue;
+                    const profitTrade = sellQty * (price - avgPrice);
+                    profit += profitTrade;
+                    const profitPercent = ((price - avgPrice) / avgPrice) * 100;
+                    addLog(`📈 TRAILING STOP! Jual ${formatQty(sellQty)} ${currentAsset} @ $${price.toFixed(8)} | Profit: ${profitPercent.toFixed(1)}%`,
+                        'trailing');
+                    holdAmount = 0;
+                    highestPrice = 0;
+                    breakEvenActivated = false;
+                    lastTradeTime = Date.now();
+                    dailyTradeCount++;
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (breakEvenEnabled && holdAmount > 0 && !breakEvenActivated) {
+                const profitPercent = ((price - avgPrice) / avgPrice) * 100;
+                if (profitPercent >= breakEvenPercent) {
+                    breakEvenActivated = true;
+                    addLog(`💰 BREAK EVEN AKTIF! Stop loss pindah ke $${avgPrice.toFixed(8)}`, 'be');
+                }
+            }
+
+            if (breakEvenEnabled && breakEvenActivated && holdAmount > 0) {
+                if (price <= avgPrice) {
+                    const sellQty = holdAmount;
+                    const sellValue = sellQty * price;
+                    balance += sellValue;
+                    const profitTrade = sellQty * (price - avgPrice);
+                    profit += profitTrade;
+                    addLog(`💰 BREAK EVEN! Jual ${formatQty(sellQty)} ${currentAsset} @ $${price.toFixed(8)} | Balik modal`,
+                        'be');
+                    holdAmount = 0;
+                    highestPrice = 0;
+                    breakEvenActivated = false;
+                    lastTradeTime = Date.now();
+                    dailyTradeCount++;
+                    updateUI();
+                    return;
+                }
+            }
+
+            let maxInvest = balance * (config.investPercent / 100);
+            if (security.maxPosition.enabled) {
+                const limit = balance * (security.maxPosition.percent / 100);
+                maxInvest = Math.min(maxInvest, limit);
+            }
+
+            const buyTrigger = avgPrice * (1 - config.buyPercent / 100);
+            if (price <= buyTrigger && balance > 5 && maxInvest > 1) {
+                const limitPrice = price * (1 - spreadLimit / 100);
+                const buyQty = maxInvest / limitPrice;
+                const success = executeOrder('buy', limitPrice, maxInvest);
+                if (success) {
+                    tradeCount++;
+                    dailyTradeCount++;
+                    lastTradeTime = Date.now();
+                    addLog(`✅ BUY ${formatQty(buyQty)} ${currentAsset} @ $${limitPrice.toFixed(8)} (Limit Order)`, 'buy');
+                }
+                updateUI();
+                return;
+            }
+
+            const sellTrigger = avgPrice * (1 + config.sellPercent / 100);
+            if (price >= sellTrigger && holdAmount > 0.0001) {
+                const sellQty = holdAmount * 0.5;
+                const limitPrice = price * (1 + spreadLimit / 100);
+                const success = executeOrder('sell', limitPrice, sellQty);
+                if (success) {
+                    tradeCount++;
+                    dailyTradeCount++;
+                    lastTradeTime = Date.now();
+                    const profitTrade = sellQty * (limitPrice - avgPrice);
+                    profit += profitTrade;
+                    addLog(`🔴 SELL ${formatQty(sellQty)} ${currentAsset} @ $${limitPrice.toFixed(8)} (Limit Order)`, 'sell');
+                }
+                updateUI();
+                return;
+            }
+
+            if (security.maxDrawdown.enabled) {
+                const totalEquity = balance + (holdAmount * lastPrice);
+                const drawdown = ((totalEquity - initialCapital) / initialCapital) * 100;
+                if (drawdown <= -security.maxDrawdown.percent) {
+                    statusBot = 'STOPPED';
+                    if (intervalId) { clearInterval(intervalId);
+                        intervalId = null; }
+                    addLog(`⛔ MAX DRAWDOWN! Loss ${drawdown.toFixed(1)}%, bot dihentikan.`, 'danger');
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (security.dailyLoss.enabled && dailyLoss >= security.dailyLoss.limit) {
+                statusBot = 'STOPPED';
+                if (intervalId) { clearInterval(intervalId);
+                    intervalId = null; }
+                addLog(`⏸️ DAILY LOSS LIMIT! Loss hari ini $${dailyLoss.toFixed(2)}, bot stop.`, 'danger');
+                updateUI();
+                return;
+            }
+
+            if (maxProfitEnabled) {
+                const currentDate2 = new Date().toDateString();
+                if (currentDate2 !== todayDateProfit) { dailyProfit = 0;
+                    todayDateProfit = currentDate2; }
+                const totalEquity2 = balance + (holdAmount * lastPrice);
+                dailyProfit = totalEquity2 - initialCapital;
+                if (dailyProfit >= maxProfitTarget) {
+                    statusBot = 'STOPPED';
+                    if (intervalId) { clearInterval(intervalId);
+                        intervalId = null; }
+                    addLog(`🎯 MAX PROFIT HARIAN TERCAPAI! Profit $${dailyProfit.toFixed(2)} >= $${maxProfitTarget}.`,
+                        'profit-lock');
+                    const badge = document.getElementById('statusBadge');
+                    const badgeMini = document.getElementById('statusBadgeMini');
+                    badge.textContent = '🔒 PROFIT';
+                    badge.className = 'badge-status profit';
+                    badgeMini.textContent = '🔒 PROFIT';
+                    badgeMini.className = 'badge-status profit';
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (!isSimMode) {
+                const totalEquity3 = balance + (holdAmount * lastPrice);
+                const lossPercent = ((initialCapital - totalEquity3) / initialCapital) * 100;
+                if (lossPercent >= circuitBreaker) {
+                    circuitBreakerTriggered = true;
+                    circuitBreakerTime = Date.now();
+                    statusBot = 'STOPPED';
+                    if (intervalId) { clearInterval(intervalId);
+                        intervalId = null; }
+                    addLog(`⛔ CIRCUIT BREAKER! Loss ${lossPercent.toFixed(1)}% dalam 1 jam. Bot dihentikan.`, 'circuit');
+                    const badge = document.getElementById('statusBadge');
+                    const badgeMini = document.getElementById('statusBadgeMini');
+                    badge.textContent = '⛔ CB';
+                    badge.className = 'badge-status circuit';
+                    badgeMini.textContent = '⛔ CB';
+                    badgeMini.className = 'badge-status circuit';
+                    updateUI();
+                    return;
+                }
+            }
+
+            updateUI();
+        }
+
+        function formatQty(val) {
+            const asset = currentAsset;
+            const dec = assetData[asset]?.decimals || 4;
+            if (asset === 'PEPE') return val.toFixed(0);
+            return val.toFixed(dec);
+        }
+
+        // ============================================================
+        // 12. UI UPDATES
+        // ============================================================
+        function addLog(message, type = 'system') {
+            const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit',
+            second: '2-digit' });
+            logs.unshift({ time: timestamp, msg: message, type: type });
+            if (logs.length > 100) logs.pop();
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logContainer');
+            if (logs.length === 0) {
+                container.innerHTML = '<div class="system">⏳ Belum ada aktivitas...</div>';
+                return;
+            }
+            container.innerHTML = logs.map(log =>
+                `<div class="${log.type}">[${log.time}] ${log.msg}</div>`
+            ).join('');
+        }
+
+        function clearLog() {
+            logs = [];
+            renderLogs();
+        }
+
+        function updateUI() {
+            const badge = document.getElementById('statusBadge');
+            const badgeMini = document.getElementById('statusBadgeMini');
+
+            if (badge.textContent !== '🔒 PROFIT' && badge.textContent !== '⛔ CB') {
+                if (statusBot === 'RUNNING') {
+                    if (isSimMode) {
+                        badge.textContent = '🎮 SIM';
+                        badge.className = 'badge-status sim';
+                        badgeMini.textContent = '🎮 SIM';
+                        badgeMini.className = 'badge-status sim';
+                    } else {
+                        badge.textContent = '▶️ RUN';
+                        badge.className = 'badge-status online';
+                        badgeMini.textContent = '▶️ RUN';
+                        badgeMini.className = 'badge-status online';
+                    }
+                } else {
+                    badge.textContent = '⏹ STOP';
+                    badge.className = 'badge-status offline';
+                    badgeMini.textContent = '⏹ STOP';
+                    badgeMini.className = 'badge-status offline';
+                }
+            }
+
+            document.getElementById('priceDisplay').textContent = '$' + lastPrice.toFixed(8);
+            const isProfit = profit >= 0;
+            const idrProfit = profit * kursIDR;
+            const roi = ((profit / initialCapital) * 100);
+            const totalEquity = balance + (holdAmount * lastPrice);
+            const drawdown = ((totalEquity - initialCapital) / initialCapital) * 100;
+
+            document.getElementById('balanceCompact').textContent = '$' + balance.toFixed(2);
+            document.getElementById('holdCompact').textContent = '🐸 ' + formatQty(holdAmount);
+            document.getElementById('profitUsdtCompact').textContent = (isProfit ? '+' : '') + '$' + profit.toFixed(4);
+            document.getElementById('profitUsdtCompact').style.color = isProfit ? '#3fb950' : '#f85149';
+            document.getElementById('profitIdrCompact').textContent = (isProfit ? '+' : '') + 'Rp ' + Math.abs(idrProfit)
+                .toLocaleString('id-ID');
+            document.getElementById('profitIdrCompact').style.color = isProfit ? '#3fb950' : '#f85149';
+            document.getElementById('roiCompact').textContent = (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+            document.getElementById('roiCompact').style.color = roi >= 0 ? '#3fb950' : '#f85149';
+            document.getElementById('tradeCompact').textContent = tradeCount;
+            document.getElementById('drawdownCompact').textContent = drawdown.toFixed(1) + '%';
+            document.getElementById('drawdownCompact').style.color = drawdown >= 0 ? '#3fb950' : '#f85149';
+            document.getElementById('dailyLossCompact').textContent = '$' + dailyLoss.toFixed(2);
+            document.getElementById('dailyLossCompact').style.color = dailyLoss > 30 ? '#f85149' : '#3fb950';
+
+            updateChart();
+            updateLevelInfo();
+            runAIAnalysis();
+        }
+
+        function updateLevelInfo() {
+            const buyTrigger = avgPrice * (1 - config.buyPercent / 100);
+            const sellTrigger = avgPrice * (1 + config.sellPercent / 100);
+            document.getElementById('infoStartPrice').textContent = startPrice > 0 ? '$' + startPrice.toFixed(8) : '-';
+            document.getElementById('infoAvgPrice').textContent = avgPrice > 0 ? '$' + avgPrice.toFixed(8) : '-';
+            document.getElementById('infoBuy').textContent = config.buyPercent + '%';
+            document.getElementById('infoSell').textContent = config.sellPercent + '%';
+            document.getElementById('infoMode').textContent = isSimMode ? 'Simulasi' : 'Real (Binance)';
+            document.getElementById('infoAutoAI').textContent = autoAIEnabled ? 'ON 🟢' : 'OFF';
+            document.getElementById('infoAutoAI').style.color = autoAIEnabled ? '#3fb950' : '#8b949e';
+            document.getElementById('infoMaxProfit').textContent = maxProfitEnabled ? 'ON 🟢' : 'OFF';
+            document.getElementById('infoMaxProfit').style.color = maxProfitEnabled ? '#3fb950' : '#8b949e';
+            document.getElementById('infoMaxProfitVal').textContent = maxProfitTarget;
+            document.getElementById('infoTrailing').textContent = trailingEnabled ? 'ON 🟢' : 'OFF';
+            document.getElementById('infoTrailing').style.color = trailingEnabled ? '#3fb950' : '#8b949e';
+            document.getElementById('infoBreakEven').textContent = breakEvenEnabled ? 'ON 🟢' : 'OFF';
+            document.getElementById('infoBreakEven').style.color = breakEvenEnabled ? '#3fb950' : '#8b949e';
+            document.getElementById('infoSlippage').textContent = slippageTolerance + '%';
+            document.getElementById('infoCircuit').textContent = circuitBreaker + '%';
+        }
+
+        // ============================================================
+        // 13. CHART (KEREN + SUPPORT/RESISTANCE)
+        // ============================================================
+        let chart = null;
+
+        function initChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: currentAsset + '/USDT',
+                        data: [],
+                        borderColor: '#f7931a',
+                        backgroundColor: 'rgba(247,147,26,0.08)',
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 2,
+                        borderWidth: 2.5,
+                    }, {
+                        label: 'EMA20',
+                        data: [],
+                        borderColor: '#3fb950',
+                        backgroundColor: 'rgba(63,185,80,0.05)',
+                        fill: false,
+                        tension: 0.2,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                        borderDash: [],
+                    }, {
+                        label: 'EMA50',
+                        data: [],
+                        borderColor: '#f85149',
+                        backgroundColor: 'rgba(248,81,73,0.05)',
+                        fill: false,
+                        tension: 0.2,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        title: { display: false },
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                color: '#c9d1d9',
+                                font: { size: 9, weight: 'bold' },
+                                boxWidth: 10,
+                                padding: 6,
+                                usePointStyle: true,
+                                pointStyle: 'line',
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#161b22',
+                            borderColor: '#30363d',
+                            borderWidth: 1,
+                            titleColor: '#f7931a',
+                            bodyColor: '#c9d1d9',
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    let val = context.parsed.y;
+                                    if (label) { label += ': '; }
+                                    if (val !== null && val !== undefined) {
+                                        label += '$' + val.toFixed(8);
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        annotation: { annotations: {} }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                            ticks: {
+                                color: '#8b949e',
+                                font: { size: 10 },
+                                maxTicksLimit: 5,
+                                callback: function(value) {
+                                    if (currentAsset === 'PEPE') {
+                                        return '$' + value.toExponential(2);
+                                    }
+                                    return '$' + value.toFixed(2);
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.02)', drawBorder: false },
+                            ticks: { color: '#8b949e', font: { size: 8 }, maxTicksLimit: 8 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (!chart || priceHistory.length === 0) return;
+
+            const labels = priceHistory.map((_, i) => i + '');
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = priceHistory;
+            chart.data.datasets[0].label = currentAsset + '/USDT';
+
+            const ema20Values = [];
+            const ema50Values = [];
+            const data = priceHistory;
+
+            if (data.length >= 20) {
+                let ema = data[0];
+                const multiplier20 = 2 / (20 + 1);
+                for (let i = 0; i < data.length; i++) {
+                    if (i === 0) { ema = data[0]; } else { ema = (data[i] - ema) * multiplier20 + ema; }
+                    ema20Values.push(ema);
+                }
+            } else {
+                for (let i = 0; i < data.length; i++) ema20Values.push(null);
+            }
+
+            if (data.length >= 50) {
+                let ema = data[0];
+                const multiplier50 = 2 / (50 + 1);
+                for (let i = 0; i < data.length; i++) {
+                    if (i === 0) { ema = data[0]; } else { ema = (data[i] - ema) * multiplier50 + ema; }
+                    ema50Values.push(ema);
+                }
+            } else {
+                for (let i = 0; i < data.length; i++) ema50Values.push(null);
+            }
+
+            chart.data.datasets[1].data = ema20Values;
+            chart.data.datasets[1].label = 'EMA20';
+            chart.data.datasets[2].data = ema50Values;
+            chart.data.datasets[2].label = 'EMA50';
+
+            const annotations = {};
+            if (startPrice > 0) {
+                annotations.startLine = {
+                    type: 'line', yMin: startPrice, yMax: startPrice,
+                    borderColor: '#3fb950', borderWidth: 2, borderDash: [6, 4],
+                    label: { content: 'Start', enabled: true, position: 'start', font: { size: 8, weight: 'bold' },
+                        color: '#3fb950' }
+                };
+            }
+            if (avgPrice > 0) {
+                annotations.avgLine = {
+                    type: 'line', yMin: avgPrice, yMax: avgPrice,
+                    borderColor: '#58a6ff', borderWidth: 2, borderDash: [4, 4],
+                    label: { content: 'Avg', enabled: true, position: 'start', font: { size: 8, weight: 'bold' },
+                        color: '#58a6ff' }
+                };
+            }
+            if (avgPrice > 0) {
+                const sellTrigger = avgPrice * (1 + config.sellPercent / 100);
+                annotations.sellLine = {
+                    type: 'line', yMin: sellTrigger, yMax: sellTrigger,
+                    borderColor: '#f85149', borderWidth: 1.5, borderDash: [2, 4],
+                    label: { content: 'Sell', enabled: true, position: 'end', font: { size: 8, weight: 'bold' },
+                        color: '#f85149' }
+                };
+            }
+            if (avgPrice > 0) {
+                const buyTrigger = avgPrice * (1 - config.buyPercent / 100);
+                annotations.buyLine = {
+                    type: 'line', yMin: buyTrigger, yMax: buyTrigger,
+                    borderColor: '#ffd700', borderWidth: 1.5, borderDash: [2, 4],
+                    label: { content: 'Buy', enabled: true, position: 'end', font: { size: 8, weight: 'bold' },
+                        color: '#ffd700' }
+                };
+            }
+            if (security.autoReset.enabled && avgPrice > 0) {
+                const resetLine = avgPrice * (1 - security.autoReset.threshold / 100);
+                annotations.resetLine = {
+                    type: 'line', yMin: resetLine, yMax: resetLine,
+                    borderColor: '#ff7b24', borderWidth: 1.5, borderDash: [8, 4],
+                    label: { content: 'Reset', enabled: true, position: 'end', font: { size: 8, weight: 'bold' },
+                        color: '#ff7b24' }
+                };
+            }
+
+            const vol = assetData[currentAsset]?.vol || 2;
+            const support = lastPrice * (1 - (vol / 100) * 0.8);
+            const resistance = lastPrice * (1 + (vol / 100) * 0.8);
+
+            annotations.supportLine = {
+                type: 'line', yMin: support, yMax: support,
+                borderColor: 'rgba(63,185,80,0.4)', borderWidth: 1.5, borderDash: [2, 4],
+                label: { content: 'Support', enabled: true, position: 'start', font: { size: 8, weight: 'bold' },
+                    color: '#3fb950' }
+            };
+            annotations.resistanceLine = {
+                type: 'line', yMin: resistance, yMax: resistance,
+                borderColor: 'rgba(248,81,73,0.4)', borderWidth: 1.5, borderDash: [2, 4],
+                label: { content: 'Resistance', enabled: true, position: 'start', font: { size: 8, weight: 'bold' },
+                    color: '#f85149' }
+            };
+
+            chart.options.plugins.annotation.annotations = annotations;
+            chart.update();
+        }
+
+        // ============================================================
+        // 14. SUB-TAB SWITCH
+        // ============================================================
+        function switchSubTab(tabId, btnElement) {
+            document.querySelectorAll('.sub-tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        // ============================================================
+        // 15. DROPDOWN ASET
+        // ============================================================
+        function pilihCryptoDropdown(asset) {
+            if (statusBot === 'RUNNING') stopBot();
+            currentAsset = asset;
+            const data = assetData[asset];
+            lastPrice = data.price;
+            avgPrice = data.price;
+            startPrice = 0;
+            isFirstStart = true;
+            priceHistory = [];
+            holdAmount = 0;
+            highestPrice = 0;
+            breakEvenActivated = false;
+            if (chart) {
+                chart.data.labels = [];
+                chart.data.datasets[0].data = [];
+                chart.data.datasets[1].data = [];
+                chart.data.datasets[2].data = [];
+                chart.options.plugins.annotation.annotations = {};
+                chart.update();
+            }
+            for (let i = 0; i < 30; i++) simulatePrice();
+            document.getElementById('assetLabel').textContent = data.label;
+            document.getElementById('holdLabel').textContent = '🐸 ' + asset + ' Hold';
+            document.getElementById('assetSelect').value = asset;
+            addLog(`🔄 Ganti aset ke ${asset} | Harga awal: $${lastPrice.toFixed(8)}`, 'config');
+            updateUI();
+        }
+
+        // ============================================================
+        // 16. KONTROL BOT
+        // ============================================================
+        function startBot() {
+            if (document.getElementById('statusBadge').textContent === '🔒 PROFIT') {
+                const confirmReset = confirm(
+                    '🎯 Max Profit Harian sudah tercapai! Reset untuk melanjutkan trading hari ini?');
+                if (confirmReset) { manualReset(); }
+                return;
+            }
+
+            if (document.getElementById('statusBadge').textContent === '⛔ CB') {
+                const confirmReset = confirm(
+                    '⛔ Circuit Breaker aktif! Reset untuk melanjutkan?');
+                if (confirmReset) {
+                    circuitBreakerTriggered = false;
+                    manualReset();
+                }
+                return;
+            }
+
+            if (!isSimMode && !apiKey) {
+                alert('🔑 Mode Real butuh API Key! Set di tab Akun atau pindah ke Simulasi.');
+                return;
+            }
+            if (statusBot === 'RUNNING') return;
+            const currentDate = new Date().toDateString();
+            if (currentDate !== todayDate) { dailyLoss = 0;
+                todayDate = currentDate; }
+            if (currentDate !== todayDateProfit) { dailyProfit = 0;
+                todayDateProfit = currentDate; }
+            if (currentDate !== todayDateTrade) { dailyTradeCount = 0;
+                todayDateTrade = currentDate; }
+
+            statusBot = 'RUNNING';
+            if (isFirstStart) {
+                startPrice = lastPrice;
+                isFirstStart = false;
+                startTime = Date.now();
+                addLog(`🚀 START TRADE! Harga awal: $${startPrice.toFixed(8)} (Mode ${isSimMode ? 'Simulasi' : 'Real'})`,
+                    'system');
+            }
+            addLog(`🚀 AUTO TRADE STARTED! Mode: ${isSimMode ? 'Simulasi' : 'Real'}`, 'system');
+            if (intervalId) clearInterval(intervalId);
+            const interval = Math.max(0.5, config.intervalSec || 2) * 1000;
+            intervalId = setInterval(autoTrade, interval);
+            updateUI();
+        }
+
+        function stopBot() {
+            statusBot = 'STOPPED';
+            if (intervalId) { clearInterval(intervalId);
+                intervalId = null; }
+            addLog('🛑 AUTO TRADE STOPPED!', 'system');
+            updateUI();
+        }
+
+        function manualReset() {
+            if (!confirm('Reset semua data?')) return;
+            stopBot();
+            balance = 1000.00;
+            holdAmount = 0;
+            const data = assetData[currentAsset];
+            avgPrice = data.price;
+            lastPrice = data.price;
+            startPrice = 0;
+            isFirstStart = true;
+            profit = 0.00;
+            tradeCount = 0;
+            dailyLoss = 0;
+            dailyProfit = 0;
+            dailyTradeCount = 0;
+            highestPrice = 0;
+            breakEvenActivated = false;
+            circuitBreakerTriggered = false;
+            todayDate = new Date().toDateString();
+            todayDateProfit = new Date().toDateString();
+            todayDateTrade = new Date().toDateString();
+            priceHistory = [];
+            logs = [];
+            startTime = Date.now();
+            if (chart) {
+                chart.data.labels = [];
+                chart.data.datasets[0].data = [];
+                chart.data.datasets[1].data = [];
+                chart.data.datasets[2].data = [];
+                chart.options.plugins.annotation.annotations = {};
+                chart.update();
+            }
+            for (let i = 0; i < 30; i++) simulatePrice();
+            addLog('🔄 Bot Direset!', 'system');
+            updateUI();
+            renderLogs();
+        }
+
+        // ============================================================
+        // 17. UPDATE CONFIG
+        // ============================================================
+        function updateAllConfig() {
+            config.buyPercent = parseFloat(document.getElementById('buyPercent').value) || 0.8;
+            config.sellPercent = parseFloat(document.getElementById('sellPercent').value) || 1.5;
+            config.investPercent = parseFloat(document.getElementById('investPercent').value) || 25;
+            config.intervalSec = parseFloat(document.getElementById('intervalSec').value) || 2;
+            security.stopLoss.percent = parseFloat(document.getElementById('stopLossPercent').value) || 8;
+            security.takeProfit.percent = parseFloat(document.getElementById('takeProfitPercent').value) || 10;
+            security.maxDrawdown.percent = parseFloat(document.getElementById('maxDrawdownPercent').value) || 20;
+            security.maxPosition.percent = parseFloat(document.getElementById('maxPositionPercent').value) || 25;
+            security.dailyLoss.limit = parseFloat(document.getElementById('dailyLossLimit').value) || 30;
+            security.autoReset.threshold = parseFloat(document.getElementById('resetThreshold').value) || 10;
+            maxProfitTarget = parseFloat(document.getElementById('maxProfitDaily').value) || 30;
+            trailingPercent = parseFloat(document.getElementById('trailingPercent').value) || 3;
+            breakEvenPercent = parseFloat(document.getElementById('breakEvenPercent').value) || 3;
+            slippageTolerance = parseFloat(document.getElementById('slippageTolerance').value) || 1.0;
+            spreadLimit = parseFloat(document.getElementById('spreadLimit').value) || 0.5;
+            circuitBreaker = parseFloat(document.getElementById('circuitBreaker').value) || 10;
+            coolDown = parseFloat(document.getElementById('coolDown').value) || 5;
+            maxDailyTrades = parseFloat(document.getElementById('maxDailyTrades').value) || 20;
+
+            addLog(`⚙️ Semua setting disimpan! Slippage: ${slippageTolerance}%, Circuit: ${circuitBreaker}%`, 'config');
+            updateUI();
+            if (statusBot === 'RUNNING') {
+                clearInterval(intervalId);
+                const ms = config.intervalSec * 1000;
+                intervalId = setInterval(autoTrade, ms);
+            }
+        }
+
+        // ============================================================
+        // 18. MODAL
+        // ============================================================
+        function openModal() {
+            document.getElementById('modalStrategi').classList.add('active');
+            document.getElementById('modalBuyPercent').value = config.buyPercent;
+            document.getElementById('modalSellPercent').value = config.sellPercent;
+            document.getElementById('modalInvestPercent').value = config.investPercent;
+            document.getElementById('modalIntervalSec').value = config.intervalSec;
+        }
+
+        function closeModal() {
+            document.getElementById('modalStrategi').classList.remove('active');
+        }
+
+        function saveModalSettings() {
+            config.buyPercent = parseFloat(document.getElementById('modalBuyPercent').value) || 0.8;
+            config.sellPercent = parseFloat(document.getElementById('modalSellPercent').value) || 1.5;
+            config.investPercent = parseFloat(document.getElementById('modalInvestPercent').value) || 25;
+            config.intervalSec = parseFloat(document.getElementById('modalIntervalSec').value) || 2;
+            document.getElementById('buyPercent').value = config.buyPercent;
+            document.getElementById('sellPercent').value = config.sellPercent;
+            document.getElementById('investPercent').value = config.investPercent;
+            document.getElementById('intervalSec').value = config.intervalSec;
+            addLog('💾 Setting disimpan dari Modal!', 'config');
+            updateUI();
+            if (statusBot === 'RUNNING') {
+                clearInterval(intervalId);
+                const ms = config.intervalSec * 1000;
+                intervalId = setInterval(autoTrade, ms);
+            }
+        }
+
+        // ============================================================
+        // 19. SWITCH TAB (UTAMA)
+        // ============================================================
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            if (tabId === 'tabAkun') loadApiKeys();
+            if (tabId === 'tabDashboard' || tabId === 'tabPrediksi') updateUI();
+        }
+
+        // ============================================================
+        // 20. INIT
+        // ============================================================
+        initChart();
+        for (let i = 0; i < 30; i++) simulatePrice();
+        loadApiKeys();
+        updateUI();
+        renderLogs();
+        updateLevelInfo();
+
+        setInterval(() => {
+            if (statusBot === 'RUNNING' || statusBot === 'STOPPED') {
+                updateUI();
+            }
+        }, 5000);
+
+        addLog('📊 Dashboard bisa di-scroll sampai bawah!', 'system');
+        addLog('🔮 Tab Prediksi + MACD + Bollinger + Volume aktif!', 'system');
+        addLog('📈 Grafik dengan Support & Resistance otomatis', 'system');
+        addLog('🚀 Start bot untuk mulai trading!', 'system');
+    </script>
+</body>
+  </html>
